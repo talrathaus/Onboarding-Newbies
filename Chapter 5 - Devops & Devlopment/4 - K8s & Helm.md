@@ -114,6 +114,116 @@ IaC paves the way tforfaster scaling and flexibility.
 You can release applications to production faster and spin up, scale, and take down infrastructure frequently.
 IaC makes all of this possible while improving consistency and reducing errors that can happen with manual configuration.
 
+שאלות סקילה 88961298219612983892731873218973219872318979
+איך שולטים בסדר בdocker compose אם בכלל אפשר
+depends_on:
+
+מה בתכלס מרים את הcontainer על השרת בK8S
+Also the kubelet 😔
+
+Scheduler חוקים - איך הוא יודע לאן לשלוח pod - לאיזה node
+You can customize the behavior of the kube-scheduler by writing a configuration file and passing its path as a command line argument.
+
+האם אפשר יותר מcontainer 1 על Pod ואם כן למה [no compose]
+Kubernetes Multicontainer Pods
+
+איזה עוד שדות יש בpod
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.14.2
+    ports:
+    - containerPort: 80
+
+
+מה מריץ pod חוץ מdeployment
+Container/Containers
+
+מה זה PV, מה זה PVC, מה הקשר בינהם ואיך מגדירים אחסון לpod
+PersistentVolume is a piece of storage in the cluster that has been provisioned by an administrator or dynamically provisioned using StorageClasses.
+PersistentVolumeClaim is a user's request for and claim to a persistent volume.
+PVs are resources in the cluster. PVCs are requests for those resources and also act as claim checks to the resource.
+
+מה זה access mode
+Access Modes define how a PersistentVolume can be mounted by nodes and accessed by Pods for reading and writing.
+The access modes are:
+ReadWriteOnce: The volume can be mounted as read-write by a single node; it can allow multiple pods to access (read from or write to) that volume when the pods are running on the same node. For single pod access, please see ReadWriteOncePod.
+ReadOnlyMany: The volume can be mounted as read-only by many nodes.
+ReadWriteMany: The volume can be mounted as read-write by many nodes.
+ReadWriteOncePod: The volume can be mounted as read-write by a single Pod.
+Use ReadWriteOncePod access mode if you want to ensure that only one pod across the whole cluster can read that PVC or write to it.
+
+איך מנגישים port החוצה בk8s - ללמוד על הסוגים של האובייקט
+Services expose an application running in your cluster behind a single outward-facing endpoint, even when the workload is split across multiple backends.
+Types:
+ClusterIP
+Exposes the Service on a cluster-internal IP.
+Choosing this value makes the Service only reachable from within the cluster
+This is the default service.
+You can expose the Service to the public internet using an Ingress or a Gateway.
+NodePort
+Exposes the Service on each Node's IP at a static port.
+To make the NodePort available, Kubernetes sets up a cluster IP address.
+LoadBalancer
+Exposes the Service externally using an external load balancer.
+Kubernetes does not directly offer a load balancing component; you must provide one.
+ExternalName
+Maps the Service to the contents of the externalName field.
+The mapping configures your cluster's DNS server to return a CNAME record with that external hostname value.
+No proxying of any kind is set up.
+
+מה זה configmap
+A ConfigMap is an API object used to store non-confidential data in key-value pairs.
+Pods can consume ConfigMaps as environment variables, command-line arguments, or as configuration files in a volume.
+
+מה זה secret
+A Secret is an object that contains a small amount of sensitive data, such as a password, token, or key.
+Using a Secret means that you don't need to include confidential data in your application code.
+
+מה זה rolebindng
+RoleBinding references a role, but does not contain it.
+It can reference a Role in the same namespace or a ClusterRole in the global namespace.
+It adds who information via Subjects and namespace information by which namespace it exists in.
+RoleBindings in a given namespace only have effect in that namespace.
+
+מה זה RBAC
+Role-based access control (RBAC) regulates access to computer or network resources based on users' roles within your organization.
+
+מה זה namespace
+Namespaces provide a mechanism for isolating groups of resources within a single cluster.
+Names of resources need to be unique within a namespace, but not across namespaces.
+
+
+מה זה charts.yaml
+Chart.yaml defines the application metadata like name, version, dependencies, etc. 
+
+איך מריצים helm
+Helm upgrade?
+
+אלגוריתנים לעדכון pod בk8s
+Rollout - all pods are updated at once
+Rolling Update - gradual replacement
+
+Update ver command in Helm
+Helm upgrade
+
+למה ArgoCD - רמז gitops
+GitOps: Argo CD is built around the GitOps methodology, where Git repositories serve as the source of truth for the desired state of applications. Changes to the desired state are made through Git commits, which Argo CD then syncs to the Kubernetes clusters.
+
+מה נמצא בrepo
+argoCD looks like a helm repo: charg.yaml, values.yaml, .helmignore, templates/, and charts/
+
+איזה פעולות אפשר לעשות בargo
+Define: Users define application manifests and configuration in a Git repository.
+Deploy: Argo CD pulls the desired state from the repository and deploys it to the target Kubernetes cluster.
+Monitor: Argo CD continuously monitors the live state of the application and compares it with the desired state.
+Sync: If a change in the desired state (deviation) is detected, Argo CD automatically or manually syncs the application to bring it back to that state.
+
+
 ---
 
 # Day 2 – Hands-On Labs (Kubernetes & Helm)
