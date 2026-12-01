@@ -229,21 +229,21 @@ Sync: If a change in the desired state (deviation) is detected, Argo CD automati
 Container runtime
 The container runtime is responsible for managing the execution and lifecycle of containers within the Kubernetes environment.
 It does so in the following steps: [I MADE UP THE 4 LETTER NAMES]
-RECV - The container runtime is asked to create a new container instance with a reference to where the container image can be retrieved, as well as a unique identifier.
-VALD - The container runtime reads and validates the container image's configuration.
-STUP - Next, the namespace and mount points are created, and any quotas are applied while unpacking and merging the container image layers.
+- RECV - The container runtime is asked to create a new container instance with a reference to where the container image can be retrieved, as well as a unique identifier.
+- VALD - The container runtime reads and validates the container image's configuration.
+- STUP - Next, the namespace and mount points are created, and any quotas are applied while unpacking and merging the container image layers.
 This way, the container's file system is in place and ready to go.
-STRT - Then the start is issued, which launches a new process with its root filesystem set to the mount point that was created in the previous step so that the container can only see those specific files and can only operate within the specified quotas and security policies.
-STOP - A stop can be issued to shut down the running container instance.
-SDWN - The final step that can be performed is to delete the container instance, which will remove all references to the container and clean up the file system.
+- STRT - Then the start is issued, which launches a new process with its root filesystem set to the mount point that was created in the previous step so that the container can only see those specific files and can only operate within the specified quotas and security policies.
+- STOP - A stop can be issued to shut down the running container instance.
+- SDWN - The final step that can be performed is to delete the container instance, which will remove all references to the container and clean up the file system.
 
 Node selector
 The node selector provides a simple way to schedule pods on nodes with particular labels.
 It allows you to set simple scheduling rules to ensure workloads run on nodes matching their needs.
 It’s really useful in:
-Assigning workloads to specialized hardware
-Running workloads separated by environments
-Applying security and regulatory policies
+- Assigning workloads to specialized hardware
+- Running workloads separated by environments
+- Applying security and regulatory policies
 
 Taint וtoleration
 Node affinity is a property of Pods that attracts them to a set of nodes. Taints are the opposite - they allow a node to repel a set of pods.
@@ -290,11 +290,11 @@ The main use case of ServiceAccounts is inter-Kubernetes component communication
 איזה אלגוריתם משומש בsecret
 Base64 Encoding
 Possible Alternatives:
-KMS Provider - External key management.
-AESCBC Provider - Manual key management.
-Secretbox Provider: Manual key management.
-Identity Provider: Testing only.
-Configurable Encryption: Allows combining multiple encryption methods for flexible and layered security.
+- KMS Provider - External key management.
+- AESCBC Provider - Manual key management.
+- Secretbox Provider: Manual key management.
+- Identity Provider: Testing only.
+- Configurable Encryption: Allows combining multiple encryption methods for flexible and layered security.
 
 למה secret זה לא אבטחתי כל כך
 BASE 64??????????????????
@@ -303,10 +303,10 @@ https://gchq.github.io/CyberChef/#recipe=From_Base64('A-Za-z0-9%2B/%3D',true,fal
 
 למה כן להשתמש בsecret
 Kubernetes secrets allow you to protect your password by controlling access to the secret, instead of by encrypting it.
-Secrets can only be accessed by those in the same namespace.
-Secrets have permissions like any other file, so you choose who has access to them.
-They are only sent to pods whenever required, not before.
-They're not written to local disk storage.
+- Secrets can only be accessed by those in the same namespace.
+- Secrets have permissions like any other file, so you choose who has access to them.
+- They are only sent to pods whenever required, not before.
+- They're not written to local disk storage.
 
 למה statefulset ולא deployment
 A StatefulSet runs a group of Pods and maintains a sticky* identity for each of those Pods.
@@ -349,9 +349,9 @@ Role-based access control (RBAC) is a model for authorizing end-user access to s
 For example, a security analyst can configure a firewall but can’t view customer data, while a sales rep can see customer accounts but can’t touch firewall settings.
 
 It works like this:
-Each user is assigned one or more roles.
-User roles are assigned permissions.
-Users gain access to permissions by being active members of a role.
+- Each user is assigned one or more roles.
+- User roles are assigned permissions.
+- Users gain access to permissions by being active members of a role.
 
 דנדוש - איך הבאת לי הרשאות
 מצא מה המשתמש שלי
@@ -360,13 +360,27 @@ Users gain access to permissions by being active members of a role.
 
 Sync בagro ואיך מגדירים את זה
 ArgoCD provides several synchronization strategies that determine how the desired state in Git is reflected in your Kubernetes cluster. In this When ArgoCD detects a new version of your application in Git, it handles synchronization in one of two ways:
-Automatic Synchronization: ArgoCD immediately applies changes by updating or creating new resources in the target Kubernetes cluster.
-Manual Synchronization: ArgoCD identifies changes in Git but waits for a manual trigger via the UI (by clicking the Synchronize button) or the CLI before updating the cluster.
+- Automatic Synchronization: ArgoCD immediately applies changes by updating or creating new resources in the target Kubernetes cluster.
+- Manual Synchronization: ArgoCD identifies changes in Git but waits for a manual trigger via the UI (by clicking the Synchronize button) or the CLI before updating the cluster.
 
 ABAC והאם זה קיים בargo
 Attribute-based access control (ABAC), also known as policy-based access control for IAM, defines an access control paradigm whereby a subject's authorization to perform a set of operations is determined by evaluating attributes associated with the subject, object, requested operations, and, in some cases, environment attributes.
 
-No, no ABAC in Argo, sorry Fyodor 😔
+No, no ABAC in Argo, sorry F.😔
+
+Liveness probe
+The Liveness Probe determines whether a container is still running.
+If a container fails the liveness check, Kubernetes will restart the container.
+
+App of apps
+The App of Apps pattern uses a single Argo CD Application to manage many other Argo CD Applications.
+It enables modular, scalable, and environment-specific deployment structures.
+
+Application set
+ApplicationSet provides a more scalable way to define and manage applications in Argo CD.
+ApplicationSet lets you deploy multiple applications across multiple clusters.
+It simplifies the management and makes it easier to handle a large number of applications and clusters.
+
 
 
 ---
