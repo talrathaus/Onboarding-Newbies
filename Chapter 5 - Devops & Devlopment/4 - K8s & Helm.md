@@ -301,9 +301,6 @@ BASE 64??????????????????
 https://gchq.github.io/CyberChef/#recipe=To_Base64('A-Za-z0-9%2B/%3D')&input=VGhpcyBpcyBhIHNlY3JldCBtZXNzYWdlIEkgZW5jcnlwdGVkIGluIGJhc2U2NA
 https://gchq.github.io/CyberChef/#recipe=From_Base64('A-Za-z0-9%2B/%3D',true,false)&input=VkdocGN5QnBjeUJoSUhObFkzSmxkQ0J0WlhOellXZGxJRWtnWlc1amNubHdkR1ZrSUdsdUlHSmhjMlUyTkE
 
-
-
-
 למה כן להשתמש בsecret
 Kubernetes secrets allow you to protect your password by controlling access to the secret, instead of by encrypting it.
 Secrets can only be accessed by those in the same namespace.
@@ -324,7 +321,7 @@ Each pod has a persistent identifier that it maintains across any rescheduling.
 Succeeded 
 
 מה קורה אם מעלים script על deployment
-
+The pod will enter a crash loop where it runs the script, succeeds, exits with exit code 0, but the pod will be marked as failed and will be restarted.
 
 איפה מגדירים אחסון ואיך חולקים PV
 apiVersion: v1
