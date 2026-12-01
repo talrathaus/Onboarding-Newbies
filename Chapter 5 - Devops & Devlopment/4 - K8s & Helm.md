@@ -141,7 +141,7 @@ spec:
 
 
 מה מריץ pod חוץ מdeployment
-Container/Containers
+Service, PV, ingress; it’s like Linux where everything is a file, but here everything is a pod. 
 
 מה זה PV, מה זה PVC, מה הקשר בינהם ואיך מגדירים אחסון לpod
 PersistentVolume is a piece of storage in the cluster that has been provisioned by an administrator or dynamically provisioned using StorageClasses.
@@ -162,7 +162,7 @@ Services expose an application running in your cluster behind a single outward-f
 Types:
 ClusterIP
 Exposes the Service on a cluster-internal IP.
-Choosing this value makes the Service only reachable from within the cluster
+Choosing this value makes the Service only reachable from within the cluster.
 This is the default service.
 You can expose the Service to the public internet using an Ingress or a Gateway.
 NodePort
@@ -187,7 +187,7 @@ Using a Secret means that you don't need to include confidential data in your ap
 מה זה rolebindng
 RoleBinding references a role, but does not contain it.
 It can reference a Role in the same namespace or a ClusterRole in the global namespace.
-It adds who information via Subjects and namespace information by which namespace it exists in.
+It adds who information via Subjects and namespace information about which namespace it exists in.
 RoleBindings in a given namespace only have effect in that namespace.
 
 מה זה RBAC
@@ -208,7 +208,7 @@ Helm upgrade?
 Rollout - all pods are updated at once
 Rolling Update - gradual replacement
 
-Update ver command in Helm
+Update version command in Helm
 Helm upgrade
 
 למה ArgoCD - רמז gitops
@@ -222,6 +222,154 @@ Define: Users define application manifests and configuration in a Git repository
 Deploy: Argo CD pulls the desired state from the repository and deploys it to the target Kubernetes cluster.
 Monitor: Argo CD continuously monitors the live state of the application and compares it with the desired state.
 Sync: If a change in the desired state (deviation) is detected, Argo CD automatically or manually syncs the application to bring it back to that state.
+
+
+
+סקילה אבל מאתמול אני חפשן מסתבר
+Container runtime
+The container runtime is responsible for managing the execution and lifecycle of containers within the Kubernetes environment.
+It does so in the following steps: [I MADE UP THE 4 LETTER NAMES]
+RECV - The container runtime is asked to create a new container instance with a reference to where the container image can be retrieved, as well as a unique identifier.
+VALD - The container runtime reads and validates the container image's configuration.
+STUP - Next, the namespace and mount points are created, and any quotas are applied while unpacking and merging the container image layers.
+This way, the container's file system is in place and ready to go.
+STRT - Then the start is issued, which launches a new process with its root filesystem set to the mount point that was created in the previous step so that the container can only see those specific files and can only operate within the specified quotas and security policies.
+STOP - A stop can be issued to shut down the running container instance.
+SDWN - The final step that can be performed is to delete the container instance, which will remove all references to the container and clean up the file system.
+
+Node selector
+The node selector provides a simple way to schedule pods on nodes with particular labels.
+It allows you to set simple scheduling rules to ensure workloads run on nodes matching their needs.
+It’s really useful in:
+Assigning workloads to specialized hardware
+Running workloads separated by environments
+Applying security and regulatory policies
+
+Taint וtoleration
+Node affinity is a property of Pods that attracts them to a set of nodes. Taints are the opposite - they allow a node to repel a set of pods.
+Tolerations are applied to pods - they allow the scheduler to schedule pods with matching taints.
+
+
+Taints and tolerations work together to ensure that pods are not scheduled onto inappropriate nodes.
+
+Sidecontainer
+Sidecar containers are the secondary containers that run along with the main application container within the same Pod, they’re used to enhance or to extend the functionality of the primary app container by providing additional services, or functionality such as logging, monitoring, security, or data synchronization, without directly altering the primary application code.
+
+Example: A web application that requires a local web-server; the local web-server is a sidecar, and the web application itself is the app container.
+
+Init container
+Init containers are specialized containers that run before app containers in a Pod.
+Init containers can contain utilities or setup scripts not present in an app image.
+
+Init containers can run with a different view of the filesystem than app containers in the same Pod, meaning they can be given access to Secrets that app containers cannot access.
+Because init containers run to completion before any app containers start, init containers offer a mechanism to block or delay app container startup until a set of preconditions are met.
+Init containers can securely run utilities or custom code that would otherwise make an app container image less secure.
+
+Kubernetes implements sidecar containers as a special case of init containers; sidecar containers remain running after Pod startup.
+
+למה יש labels בpod ולמה זה חשוב
+Labels are key/value pairs that are attached to objects such as Pods.
+Labels are intended to be used to specify identifying attributes of objects that are meaningful and relevant to users.
+Labels can be attached to objects at creation time and subsequently added and modified at any time.
+Each Key must be unique for a given object.
+Labels enable users to map their own organizational structures onto system objects in a loosely coupled fashion, without requiring clients to store these mappings.
+
+למה replicaset ולא deployment
+A ReplicaSet's purpose is to maintain a stable set of replica Pods running at any given time; usually, you define a Deployment and let that Deployment manage ReplicaSets automatically.
+
+A ReplicaSet ensures that a specified number of Pod replicas are running at any given time.
+However, a Deployment is a higher-level concept that manages ReplicaSets and provides declarative updates to Pods along with a lot of other useful features.
+They are useful when you require custom update orchestration or don't require updates at all.
+
+Serviceaccount
+A service account is a type of non-human account that, in Kubernetes, provides a distinct identity in a Kubernetes cluster.
+Application Pods, system components, and entities inside and outside the cluster can use a specific ServiceAccount's credentials to identify as that ServiceAccount.
+This identity is useful in various situations, including authenticating to the API server or implementing identity-based security policies.
+The main use case of ServiceAccounts is inter-Kubernetes component communication [e.g., pod-api server, external services, auth to cluster].
+
+איזה אלגוריתם משומש בsecret
+Base64 Encoding
+Possible Alternatives:
+KMS Provider - External key management.
+AESCBC Provider - Manual key management.
+Secretbox Provider: Manual key management.
+Identity Provider: Testing only.
+Configurable Encryption: Allows combining multiple encryption methods for flexible and layered security.
+
+למה secret זה לא אבטחתי כל כך
+BASE 64??????????????????
+https://gchq.github.io/CyberChef/#recipe=To_Base64('A-Za-z0-9%2B/%3D')&input=VGhpcyBpcyBhIHNlY3JldCBtZXNzYWdlIEkgZW5jcnlwdGVkIGluIGJhc2U2NA
+https://gchq.github.io/CyberChef/#recipe=From_Base64('A-Za-z0-9%2B/%3D',true,false)&input=VkdocGN5QnBjeUJoSUhObFkzSmxkQ0J0WlhOellXZGxJRWtnWlc1amNubHdkR1ZrSUdsdUlHSmhjMlUyTkE
+
+
+
+
+למה כן להשתמש בsecret
+Kubernetes secrets allow you to protect your password by controlling access to the secret, instead of by encrypting it.
+Secrets can only be accessed by those in the same namespace.
+Secrets have permissions like any other file, so you choose who has access to them.
+They are only sent to pods whenever required, not before.
+They're not written to local disk storage.
+
+למה statefulset ולא deployment
+A StatefulSet runs a group of Pods and maintains a sticky* identity for each of those Pods.
+This is useful for managing applications that need persistent storage or a stable, unique network identity.
+StatefulSet is the workload API object used to manage stateful applications.
+* Sticky: A client’s requests consistently reach the same pod as long as that pod remains available.
+
+It gives the advantages of a Deployment in managing Pods that are based on an identical container spec; however, it also provides the “stickiness” we talked about earlier.
+Each pod has a persistent identifier that it maintains across any rescheduling.
+
+מה קורה לpod אחרי job - איזה status
+Succeeded 
+
+מה קורה אם מעלים script על deployment
+
+
+איפה מגדירים אחסון ואיך חולקים PV
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-volume-name
+  labels: 
+    storage-tier: standard
+spec:
+  capacity:
+    storage: LIMITMi
+  accessModes:
+    - ACCESS-MODE-POLICY
+  persistentVolumeReclaimPolicy: Retain 
+  hostPath:
+      path: DIRECTORYPOLICY
+
+You can share a PV, but it’s required that its access mode is either ReadWriteOnce, ReadOnlyMany, or ReadWriteMany.
+
+AccessMode
+Access modes in Kubernetes define how nodes and pods can access a Persistent Volume; these modes are crucial for setting up the correct storage access patterns for our applications.
+
+RBAC ואיך זה עובד
+Role-based access control (RBAC) is a model for authorizing end-user access to systems, applications, and data based on a user’s predefined role.
+For example, a security analyst can configure a firewall but can’t view customer data, while a sales rep can see customer accounts but can’t touch firewall settings.
+
+It works like this:
+Each user is assigned one or more roles.
+User roles are assigned permissions.
+Users gain access to permissions by being active members of a role.
+
+דנדוש - איך הבאת לי הרשאות
+מצא מה המשתמש שלי
+ליצור role לnamespace המתאים
+ליצור rolebinding
+
+Sync בagro ואיך מגדירים את זה
+ArgoCD provides several synchronization strategies that determine how the desired state in Git is reflected in your Kubernetes cluster. In this When ArgoCD detects a new version of your application in Git, it handles synchronization in one of two ways:
+Automatic Synchronization: ArgoCD immediately applies changes by updating or creating new resources in the target Kubernetes cluster.
+Manual Synchronization: ArgoCD identifies changes in Git but waits for a manual trigger via the UI (by clicking the Synchronize button) or the CLI before updating the cluster.
+
+ABAC והאם זה קיים בargo
+Attribute-based access control (ABAC), also known as policy-based access control for IAM, defines an access control paradigm whereby a subject's authorization to perform a set of operations is determined by evaluating attributes associated with the subject, object, requested operations, and, in some cases, environment attributes.
+
+No, no ABAC in Argo, sorry Fyodor 😔
 
 
 ---
